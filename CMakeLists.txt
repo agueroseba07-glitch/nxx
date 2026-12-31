@@ -8,4 +8,4 @@ add_executable(nxxLauncher WIN32 src/launcher.cpp)
 target_link_libraries(nxxLauncher user32 gdi32 shell32)
 
 add_library(nxx SHARED src/client.cpp)
-target_link_libraries(nxx user32 gdi32)
+target_link_libraries(nxx user32 gdi32 magnification)

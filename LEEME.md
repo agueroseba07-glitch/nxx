@@ -21,10 +21,11 @@ abre la ejecucion "build" y descarga el archivo `nxx`.
 3. En el juego: pausa con Esc y pulsa Shift derecho para abrir el menu.
 
 ## Incluye
-Keystrokes, CPS, reloj, tiempo de sesion, mira y guardado de ajustes.
+Keystrokes, CPS, reloj, fecha, sesion, cronometro (F6 inicia/pausa, F7 reinicia),
+RAM, CPU, bateria, mira en cruz o punto, zoom (mantener C) y guardado de ajustes.
 
 ## Aun no incluye
-FPS, zoom, fullbright ni distancia tipo Distant Horizons: requieren
+FPS, fullbright ni distancia tipo Distant Horizons: requieren
 engancharse al motor del juego.
 
 El antivirus puede alertar por la inyeccion de la DLL.

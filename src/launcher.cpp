@@ -121,10 +121,21 @@ static LRESULT CALLBACK Proc(HWND h, UINT m, WPARAM w, LPARAM l) {
         if (t) CloseHandle(t);
         return 0;
     }
+    if (m == WM_DRAWITEM) {
+        DRAWITEMSTRUCT* d = (DRAWITEMSTRUCT*)l;
+        bool busy = (d->itemState & (ODS_DISABLED | ODS_SELECTED)) != 0;
+        HBRUSH b = CreateSolidBrush(busy ? RGB(32, 32, 34) : RGB(72, 72, 78));
+        FillRect(d->hDC, &d->rcItem, b);
+        DeleteObject(b);
+        SetBkMode(d->hDC, TRANSPARENT);
+        SetTextColor(d->hDC, RGB(232, 232, 234));
+        DrawTextW(d->hDC, L"JUGAR", -1, &d->rcItem, DT_CENTER | DT_VCENTER | DT_SINGLELINE);
+        return TRUE;
+    }
     if (m == WM_CTLCOLORSTATIC) {
-        static HBRUSH bg = CreateSolidBrush(RGB(18, 18, 24));
-        SetTextColor((HDC)w, RGB(235, 235, 245));
-        SetBkColor((HDC)w, RGB(18, 18, 24));
+        static HBRUSH bg = CreateSolidBrush(RGB(14, 14, 15));
+        SetTextColor((HDC)w, RGB(232, 232, 234));
+        SetBkColor((HDC)w, RGB(14, 14, 15));
         return (LRESULT)bg;
     }
     if (m == WM_DESTROY) { PostQuitMessage(0); return 0; }
@@ -137,7 +148,7 @@ int WINAPI wWinMain(HINSTANCE inst, HINSTANCE, PWSTR, int show) {
     wc.hInstance = inst;
     wc.lpszClassName = L"nxxLauncher";
     wc.hCursor = LoadCursor(nullptr, IDC_ARROW);
-    wc.hbrBackground = CreateSolidBrush(RGB(18, 18, 24));
+    wc.hbrBackground = CreateSolidBrush(RGB(14, 14, 15));
     RegisterClassW(&wc);
 
     HWND win = CreateWindowW(wc.lpszClassName, L"nxx client",
@@ -148,7 +159,7 @@ int WINAPI wWinMain(HINSTANCE inst, HINSTANCE, PWSTR, int show) {
     HFONT big = CreateFontW(34, 0, 0, 0, FW_BOLD, 0, 0, 0, DEFAULT_CHARSET, 0, 0,
         CLEARTYPE_QUALITY, 0, L"Segoe UI");
     SendMessageW(title, WM_SETFONT, (WPARAM)big, TRUE);
-    g_button = CreateWindowW(L"BUTTON", L"JUGAR", WS_CHILD | WS_VISIBLE | BS_DEFPUSHBUTTON,
+    g_button = CreateWindowW(L"BUTTON", L"JUGAR", WS_CHILD | WS_VISIBLE | BS_OWNERDRAW,
         90, 75, 165, 48, win, (HMENU)1, inst, nullptr);
     g_status = CreateWindowW(L"STATIC", L"Listo para iniciar", WS_CHILD | WS_VISIBLE | SS_CENTER,
         20, 145, 304, 24, win, nullptr, inst, nullptr);
