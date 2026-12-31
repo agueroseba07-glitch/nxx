@@ -1,0 +1,16 @@
+name: papuxd
+on: [push, workflow_dispatch]
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install pyinstaller
+      - run: pyinstaller --onefile --windowed --name PapuXD_Launcher papuxd/PapuXD_Launcher.pyw
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PapuXD_Launcher
+          path: dist/PapuXD_Launcher.exe
