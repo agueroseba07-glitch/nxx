@@ -22,7 +22,7 @@ static Mod mods[] = {
     {L"Bateria", false}, {L"Mira cruz", false}, {L"Mira punto", false}, {L"Zoom (C)", false}
 };
 static const int COUNT = 12;
-enum { M_KEYS, M_CPS, M_CLOCK, M_DATE, M_SESSION, M_WATCH, M_RAM, M_CPU, M_BATTERY, M_CROSS, M_DOT, ZOOM };
+enum { M_KEYS, M_CPS, M_CLOCK, M_DATE, M_SESSION, M_WATCH, M_RAM, M_CPU, M_BATTERY, M_CROSS, M_DOT, M_ZOOM };
 static ULONGLONG g_watchStart = 0, g_watchSaved = 0;
 static int g_cpu = 0;
 
