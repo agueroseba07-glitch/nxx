@@ -22,7 +22,7 @@ static Mod mods[] = {
     {L"Bateria", false}, {L"Mira cruz", false}, {L"Mira punto", false}, {L"Zoom (C)", false}
 };
 static const int COUNT = 12;
-enum { KEYS, CPS, CLOCK, DATE, SESSION, WATCH, RAM, CPU, BATTERY, CROSS, DOT, ZOOM };
+enum { M_KEYS, M_CPS, M_CLOCK, M_DATE, M_SESSION, M_WATCH, M_RAM, M_CPU, M_BATTERY, M_CROSS, M_DOT, ZOOM };
 static ULONGLONG g_watchStart = 0, g_watchSaved = 0;
 static int g_cpu = 0;
 
@@ -105,42 +105,42 @@ static void Draw(HDC dc, int W, int H) {
     SYSTEMTIME t;
     GetLocalTime(&t);
 
-    if (mods[CPS].on) {
+    if (mods[M_CPS].on) {
         swprintf(buf, 64, L"CPS %d | %d", (int)g_left.size(), (int)g_right.size());
         Line(dc, y, buf);
     }
-    if (mods[CLOCK].on) { swprintf(buf, 64, L"%02d:%02d", t.wHour, t.wMinute); Line(dc, y, buf); }
-    if (mods[DATE].on) {
+    if (mods[M_CLOCK].on) { swprintf(buf, 64, L"%02d:%02d", t.wHour, t.wMinute); Line(dc, y, buf); }
+    if (mods[M_DATE].on) {
         swprintf(buf, 64, L"%02d/%02d/%04d", t.wDay, t.wMonth, t.wYear);
         Line(dc, y, buf);
     }
-    if (mods[SESSION].on) {
+    if (mods[M_SESSION].on) {
         int s = (int)((GetTickCount64() - g_start) / 1000);
         swprintf(buf, 64, L"Sesion %02d:%02d:%02d", s / 3600, s / 60 % 60, s % 60);
         Line(dc, y, buf);
     }
-    if (mods[WATCH].on) {
+    if (mods[M_WATCH].on) {
         ULONGLONG ms = g_watchSaved + (g_watchStart ? GetTickCount64() - g_watchStart : 0);
         swprintf(buf, 64, L"F6  %02d:%02d.%d", (int)(ms / 60000), (int)(ms / 1000 % 60),
             (int)(ms / 100 % 10));
         Line(dc, y, buf);
     }
-    if (mods[RAM].on) {
+    if (mods[M_RAM].on) {
         MEMORYSTATUSEX m{};
         m.dwLength = sizeof(m);
         GlobalMemoryStatusEx(&m);
         swprintf(buf, 64, L"RAM %d%%", (int)m.dwMemoryLoad);
         Line(dc, y, buf);
     }
-    if (mods[CPU].on) { swprintf(buf, 64, L"CPU %d%%", g_cpu); Line(dc, y, buf); }
-    if (mods[BATTERY].on) {
+    if (mods[M_CPU].on) { swprintf(buf, 64, L"CPU %d%%", g_cpu); Line(dc, y, buf); }
+    if (mods[M_BATTERY].on) {
         SYSTEM_POWER_STATUS p{};
         if (GetSystemPowerStatus(&p) && p.BatteryLifePercent <= 100) {
             swprintf(buf, 64, L"Bateria %d%%", p.BatteryLifePercent);
             Line(dc, y, buf);
         }
     }
-    if (mods[KEYS].on) {
+    if (mods[M_KEYS].on) {
         y += 4;
         KeyBox(dc, 49, y, 26, L"W", 'W');
         KeyBox(dc, 21, y + 28, 26, L"A", 'A');
@@ -150,11 +150,11 @@ static void Draw(HDC dc, int W, int H) {
         KeyBox(dc, 63, y + 56, 40, L"RMB", VK_RBUTTON);
         KeyBox(dc, 21, y + 84, 82, L"ESPACIO", VK_SPACE);
     }
-    if (mods[CROSS].on) {
+    if (mods[M_CROSS].on) {
         Box(dc, W / 2 - 7, H / 2 - 1, 14, 2, WHITE);
         Box(dc, W / 2 - 1, H / 2 - 7, 2, 14, WHITE);
     }
-    if (mods[DOT].on) Box(dc, W / 2 - 2, H / 2 - 2, 4, 4, WHITE);
+    if (mods[M_DOT].on) Box(dc, W / 2 - 2, H / 2 - 2, 4, 4, WHITE);
 
     if (g_menu) {
         int x = W / 2 - 160, top = H / 2 - 114;
@@ -269,15 +269,15 @@ static DWORD WINAPI Run(LPVOID) {
         wasL = l; wasR = r; wasShift = s;
 
         bool f6 = Down(VK_F6);
-        if (focused && mods[WATCH].on && f6 && !wasF6) {
+        if (focused && mods[M_WATCH].on && f6 && !wasF6) {
             if (g_watchStart) { g_watchSaved += now - g_watchStart; g_watchStart = 0; }
             else g_watchStart = now;
         }
         wasF6 = f6;
-        if (focused && mods[WATCH].on && Down(VK_F7)) { g_watchStart = 0; g_watchSaved = 0; }
+        if (focused && mods[M_WATCH].on && Down(VK_F7)) { g_watchStart = 0; g_watchSaved = 0; }
         UpdateCpu();
 
-        bool zoom = focused && !g_menu && mods[ZOOM].on && Down('C');
+        bool zoom = focused && !g_menu && mods[M_ZOOM].on && Down('C');
         if (magOk && zoom != zoomed) {
             float level = zoom ? 3.0f : 1.0f;
             POINT c{0, 0};
