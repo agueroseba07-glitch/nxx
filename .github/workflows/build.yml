@@ -6,7 +6,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: cmake -B build -A x64
-      - run: cmake --build build --config Release
+      - shell: pwsh
+        run: |
+          cmake --build build --config Release | Tee-Object build.log
+          $code = $LASTEXITCODE
+          Select-String -Path build.log -Pattern "error" | Select-Object -First 8 | ForEach-Object { Write-Output "::error::$($_.Line)" }
+          exit $code
       - uses: actions/upload-artifact@v4
         with:
           name: nxx
