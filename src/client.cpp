@@ -4,7 +4,6 @@
 #include <windowsx.h>
 #include <magnification.h>
 #include <deque>
-#include <initializer_list>
 #include <string>
 #include <cstdio>
 #include <cstdlib>
@@ -313,7 +312,8 @@ static DWORD WINAPI Run(LPVOID) {
                 // Solo se redibuja si cambia algo de lo que se ve.
                 std::wstring state;
                 for (int i = 0; i < COUNT; ++i) state += mods[i].on ? L'1' : L'0';
-                for (int vk : {'W', 'A', 'S', 'D', VK_SPACE, VK_LBUTTON, VK_RBUTTON})
+                const int watched[] = {'W', 'A', 'S', 'D', VK_SPACE, VK_LBUTTON, VK_RBUTTON};
+                for (int vk : watched)
                     state += Down(vk) ? L'1' : L'0';
                 state += std::to_wstring(g_menu) + L"," + std::to_wstring(g_left.size()) + L"," +
                     std::to_wstring(g_right.size()) + L"," + std::to_wstring(g_cpu) + L"," +
