@@ -4,6 +4,7 @@
 #include <windowsx.h>
 #include <magnification.h>
 #include <deque>
+#include <initializer_list>
 #include <string>
 #include <cstdio>
 #include <cstdlib>
