@@ -243,6 +243,8 @@ static DWORD WINAPI Run(LPVOID) {
     bool wasF6 = false;
     bool wasL = false, wasR = false, wasShift = false;
     ULONGLONG lastDraw = 0;
+    std::wstring lastState;
+    RECT lastRect{};
     MSG msg;
     for (;;) {
         while (PeekMessageW(&msg, nullptr, 0, 0, PM_REMOVE)) {
@@ -300,9 +302,26 @@ static DWORD WINAPI Run(LPVOID) {
                 RECT rc; GetClientRect(f.best, &rc);
                 POINT p{0, 0};
                 ClientToScreen(f.best, &p);
-                SetWindowPos(o, HWND_TOPMOST, p.x, p.y, rc.right, rc.bottom,
-                    SWP_NOACTIVATE | SWP_SHOWWINDOW);
-                InvalidateRect(o, nullptr, FALSE);
+                RECT place{p.x, p.y, p.x + rc.right, p.y + rc.bottom};
+                bool moved = !IsWindowVisible(o) || !EqualRect(&place, &lastRect);
+                if (moved) {
+                    SetWindowPos(o, HWND_TOPMOST, p.x, p.y, rc.right, rc.bottom,
+                        SWP_NOACTIVATE | SWP_SHOWWINDOW);
+                    lastRect = place;
+                }
+                // Solo se redibuja si cambia algo de lo que se ve.
+                std::wstring state;
+                for (int i = 0; i < COUNT; ++i) state += mods[i].on ? L'1' : L'0';
+                for (int vk : {'W', 'A', 'S', 'D', VK_SPACE, VK_LBUTTON, VK_RBUTTON})
+                    state += Down(vk) ? L'1' : L'0';
+                state += std::to_wstring(g_menu) + L"," + std::to_wstring(g_left.size()) + L"," +
+                    std::to_wstring(g_right.size()) + L"," + std::to_wstring(g_cpu) + L"," +
+                    std::to_wstring(now / 1000);
+                if (mods[M_WATCH].on && g_watchStart) state += std::to_wstring(now / 100);
+                if (moved || state != lastState) {
+                    lastState = state;
+                    InvalidateRect(o, nullptr, FALSE);
+                }
             } else {
                 ShowWindow(o, SW_HIDE);
             }
